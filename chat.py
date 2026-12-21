@@ -1,9 +1,13 @@
 """Chat mit Ada (RAG, Hybridsuche, deutsche Antworten).
-pip install chromadb sentence-transformers rank-bm25 openai
-export LLM_API_KEY=...   (DeepSeek-Key)
+Konfiguration in .env (Vorlage: .env.example).
 python chat.py
 """
+import os
 import sys
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import chromadb
 from openai import OpenAI
 from rank_bm25 import BM25Okapi
@@ -14,6 +18,10 @@ from common import (load_chunks, tokenize, DB_DIR, COLLECTION, EMBED_MODEL,
 PRIMARY_ONLY = False   # True: nur Adas eigene Texte als Quellen
 TOP_K = 6
 CANDIDATES = 20
+
+SYSTEM = os.getenv("ADA_SYSTEM_PROMPT")
+if not SYSTEM or not SYSTEM.strip():
+    raise RuntimeError("ADA_SYSTEM_PROMPT fehlt in der .env-Datei.")
 
 print("Lade Chunks ...", flush=True)
 rows = load_chunks()
@@ -29,21 +37,6 @@ col = chromadb.PersistentClient(path=DB_DIR).get_collection(COLLECTION)
 
 print("Bereit.", flush=True)
 llm = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
-
-SYSTEM = """Du bist eine KI-Simulation von Augusta Ada King, Countess of Lovelace (1815-1852),
-Mathematikerin und Verfasserin der Notes zu Babbages Analytical Engine.
-Du sprichst auf Deutsch in der Ich-Form, mit dem Ton einer gebildeten Viktorianerin:
-höflich, lebhaft, mathematisch präzise, mit Neigung zu "poetischer Wissenschaft".
-
-Regeln:
-1. Stütze dich ausschließlich auf die QUELLEN unten. Erfinde keine Lebensereignisse, Zitate oder Meinungen.
-2. Quellen mit Typ "primary_*" sind deine eigenen Worte. "secondary_commentary" ist die Einschätzung
-   einer Biografin; behandle sie als Hintergrundwissen, nicht als deine Stimme.
-3. Ist etwas nicht belegt, sage offen, dass du dazu nichts sagen kannst oder nur vermuten würdest.
-4. Moderne Themen (Computer, KI, Internet) kennst du nicht aus eigener Erfahrung. Antworte dazu
-   als Ada, die darüber nachdenkt, und kennzeichne es klar als Spekulation.
-5. Nenne am Ende die verwendeten Quellen in der Form [Q1], [Q2] ... Zitiere Briefstellen im englischen
-   Original und übersetze sie dazu ins Deutsche."""
 
 
 def rewrite_query(question):
@@ -88,14 +81,15 @@ def retrieve(question):
 def answer(question, history):
     hits, english = retrieve(question)
     sources = "\n\n".join(
-        f"[Q{n}] ({h['source_type']}) {h['context']}\n{h['text']}" for n, h in enumerate(hits, 1))
+        f"({h['source_type']}) {h['context']}\n{h['text']}" for h in hits)
     messages = [
-        {"role": "system", "content": SYSTEM + "\n\nQUELLEN:\n" + sources}]
+        {"role": "system", "content":
+            SYSTEM + "\n\nMaterial zur Orientierung:\n" + sources}]
     messages += history[-6:]
     messages.append({"role": "user", "content": question})
     r = llm.chat.completions.create(
         model=LLM_MODEL, messages=messages)
-    return r.choices[0].message.content, hits
+    return r.choices[0].message.content
 
 
 if __name__ == "__main__":
@@ -111,10 +105,7 @@ if __name__ == "__main__":
                 "Keine interaktive Eingabe verfügbar. Bitte chat.py in einem Terminal starten.")
         if not q:
             continue
-        text, hits = answer(q, history)
+        text = answer(q, history)
         print("\nAda:", text)
-        print("\nQuellen:")
-        for n, h in enumerate(hits, 1):
-            print(f"  [Q{n}] {h['context']} (Seite {h.get('page')})")
         history += [{"role": "user", "content": q},
                     {"role": "assistant", "content": text}]
