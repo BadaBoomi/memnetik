@@ -1,7 +1,7 @@
 import os, json, re
 from pathlib import Path
 
-CHUNKS = Path(os.getenv("ADA_CHUNKS", "ada_chunks.jsonl"))
+CHUNKS = Path(os.getenv("ADA_CHUNKS", "data/ada_chunks.jsonl"))
 DB_DIR = os.getenv("ADA_DB", "./ada_db")
 COLLECTION = "ada"
 EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
