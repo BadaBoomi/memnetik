@@ -55,3 +55,19 @@ curl https://chat.example.de/chat \
 
 Die Antwort hat die Form `{"answer":"..."}`. Die interaktive Variante kann
 weiterhin direkt mit `python chat.py` gestartet werden.
+
+## WordPress-Plugin
+
+Das Plugin liegt unter [wordpress/memetik-chat](./wordpress/memetik-chat).
+Kopiere den Ordner nach `wp-content/plugins/` und aktiviere **Memetik Chat**.
+Unter **Einstellungen → Memetik Chat** trägst du die HTTPS-Basis-URL (zum
+Beispiel `https://chat.example.de/memetik`) und denselben `API_KEY` wie beim
+Service ein. Der Button **Prüfen** ruft den geschützten `/health`-Endpunkt auf.
+
+Mit dem Shortcode `[memetik]` wird das Chat-Frontend auf einer WordPress-Seite
+angezeigt. WordPress leitet Nachrichten serverseitig an den Service weiter;
+der API-Key wird nicht an den Browser ausgegeben. Details zur Installation
+stehen in [wordpress/memetik-chat/README.md](./wordpress/memetik-chat/README.md).
+
+Das Plugin-ZIP baust du mit `bash wordpress/build-plugin.sh patch`, `minor`
+oder `major`; das versionierte Archiv landet in `dist/`.

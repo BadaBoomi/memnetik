@@ -1,0 +1,59 @@
+.memetik-chat {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.memetik-chat__messages {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.memetik-chat__message {
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: #f1f3f5;
+}
+
+.memetik-chat__message--user {
+  margin-left: 12%;
+  background: #e7f1ff;
+}
+
+.memetik-chat__message--assistant {
+  margin-right: 12%;
+}
+
+.memetik-chat__message p {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+}
+
+.memetik-chat__form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.memetik-chat__form textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.memetik-chat__form button {
+  justify-self: end;
+}
+
+.memetik-chat__status {
+  min-height: 1.5em;
+}
+
+.memetik-chat-admin-success {
+  color: #008a20;
+  margin-left: 0.75rem;
+}
+
+.memetik-chat-admin-error {
+  color: #b32d2e;
+  margin-left: 0.75rem;
+}
