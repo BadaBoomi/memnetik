@@ -1,7 +1,4 @@
-"""Chat mit Ada (RAG, Hybridsuche, deutsche Antworten).
-Konfiguration in .env (Vorlage: .env.example).
-python chat.py
-"""
+"""Chat mit Ada (RAG, Hybridsuche, deutsche Antworten)."""
 import os
 import sys
 from dotenv import load_dotenv
@@ -19,24 +16,36 @@ PRIMARY_ONLY = False   # True: nur Adas eigene Texte als Quellen
 TOP_K = 6
 CANDIDATES = 20
 
-SYSTEM = os.getenv("ADA_SYSTEM_PROMPT")
-if not SYSTEM or not SYSTEM.strip():
-    raise RuntimeError("ADA_SYSTEM_PROMPT fehlt in der .env-Datei.")
+SYSTEM = ""
+rows = []
+by_id = {}
+bm25 = None
+embedder = None
+col = None
+llm = None
 
-print("Lade Chunks ...", flush=True)
-rows = load_chunks()
 
-by_id = {r["id"]: r for r in rows}
-bm25 = BM25Okapi([tokenize(r["text_for_embedding"]) for r in rows])
+def initialize():
+    global SYSTEM, rows, by_id, bm25, embedder, col, llm
+    if llm is not None:
+        return
 
-print("Lade Embedding-Modell (erster Start: Download ~2 GB) ...", flush=True)
-embedder = SentenceTransformer(EMBED_MODEL)
+    SYSTEM = os.getenv("ADA_SYSTEM_PROMPT")
+    if not SYSTEM or not SYSTEM.strip():
+        raise RuntimeError("ADA_SYSTEM_PROMPT fehlt in der .env-Datei.")
 
-print("Öffne Datenbank ...", flush=True)
-col = chromadb.PersistentClient(path=DB_DIR).get_collection(COLLECTION)
+    print("Lade Chunks ...", flush=True)
+    rows = load_chunks()
+    by_id = {r["id"]: r for r in rows}
+    bm25 = BM25Okapi([tokenize(r["text_for_embedding"]) for r in rows])
 
-print("Bereit.", flush=True)
-llm = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
+    print("Lade Embedding-Modell (erster Start: Download ~2 GB) ...", flush=True)
+    embedder = SentenceTransformer(EMBED_MODEL)
+
+    print("Öffne Datenbank ...", flush=True)
+    col = chromadb.PersistentClient(path=DB_DIR).get_collection(COLLECTION)
+    llm = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
+    print("Bereit.", flush=True)
 
 
 def rewrite_query(question):
@@ -79,6 +88,8 @@ def retrieve(question):
 
 
 def answer(question, history):
+    if llm is None:
+        initialize()
     hits, english = retrieve(question)
     sources = "\n\n".join(
         f"({h['source_type']}) {h['context']}\n{h['text']}" for h in hits)
@@ -93,6 +104,7 @@ def answer(question, history):
 
 
 if __name__ == "__main__":
+    initialize()
     print("Ada (KI-Simulation) - Ende mit Strg+C")
     history = []
     while True:

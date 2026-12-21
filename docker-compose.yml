@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    env_file:
+      - .env
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+      ADA_CHUNKS: /app/data/ada_chunks.jsonl
+      ADA_DB: /app/ada_db
+      HF_HOME: /models
+    networks:
+      - proxy
+    volumes:
+      - ./data:/app/data:ro
+      - ./ada_db:/app/ada_db
+      - model_cache:/models
+    restart: unless-stopped
+
+volumes:
+  model_cache:
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}
