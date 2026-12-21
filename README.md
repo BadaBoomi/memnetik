@@ -29,7 +29,8 @@ docker compose up --build
 ```
 
 Für die bestehende NPM-Konfiguration leitet
-`/data/nginx/nginx/custom/server_proxy.conf` Anfragen an
+`nginx/server_proxy.conf` (im NPM-Datenvolume unter
+`/data/nginx/custom/server_proxy.conf`) Anfragen an
 `x5dju8khx6djzad0.myfritz.net/memetik/` an `api:8000` weiter. Das Präfix
 `/memetik/` wird entfernt, sodass beispielsweise `/memetik/chat` die API-Route
 `/chat` erreicht. Als Client-Basis-URL verwende
