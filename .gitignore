@@ -225,4 +225,6 @@ __marimo__/
 # Local data
 data/
 ada_db/
+conversations_log.csv
+logs/
 .python-version

@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const status = root.querySelector(".memetik-chat__status");
     const button = form.querySelector("button");
     const history = [];
+    const sessionId = crypto.randomUUID();
 
     function addMessage(role, text) {
       const item = document.createElement("article");
@@ -34,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nonce: window.MemetikChat.nonce,
         message,
         history: JSON.stringify(history.slice(-20)),
+        session_id: sessionId,
       });
 
       try {

@@ -4,6 +4,7 @@ import hmac
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -52,6 +53,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12_000)
     history: list[ChatMessage] = Field(default_factory=list, max_length=20)
+    session_id: UUID | None = None
 
 
 @app.get("/health")
@@ -62,4 +64,5 @@ def health():
 @app.post("/chat")
 def chat_endpoint(request: ChatRequest):
     history = [message.model_dump() for message in request.history]
-    return {"answer": chat.answer(request.message, history)}
+    session_id = str(request.session_id) if request.session_id else None
+    return {"answer": chat.answer(request.message, history, session_id)}

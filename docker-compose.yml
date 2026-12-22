@@ -8,12 +8,14 @@ services:
       ADA_CHUNKS: /app/data/ada_chunks.jsonl
       ADA_DB: /app/ada_db
       HF_HOME: /models
+      CONVERSATIONS_LOG: /logs/conversations_log.csv
     networks:
       - proxy
     volumes:
       - ./data:/app/data:ro
       - ./ada_db:/app/ada_db
       - model_cache:/models
+      - ./logs:/logs
     restart: unless-stopped
 
 volumes:

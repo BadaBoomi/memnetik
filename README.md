@@ -12,6 +12,12 @@ Grenze am 27. November 1852. Zugangsdaten können wie gewohnt lokal, etwa mit
 KeePass, verwaltet und in `.env` eingetragen werden. Die `.env` wird nicht ins
 Docker-Image kopiert.
 
+Mit `DEBUG_CONVERSATIONS=true` werden alle Aufrufe des Sprachmodells samt
+Sitzungs-ID, UTC-Zeitstempel, Request-Payload und vollständiger Modellantwort
+als CSV protokolliert. Lokal entsteht `conversations_log.csv`; in Docker liegt
+die Datei dauerhaft unter `logs/conversations_log.csv`. Die Einträge enthalten
+Gesprächsinhalte und sollten entsprechend geschützt werden.
+
 ## API mit Nginx Proxy Manager und HTTPS starten
 
 Voraussetzungen sind Docker Compose, Nginx Proxy Manager (NPM) sowie die Chunks unter
@@ -50,9 +56,11 @@ akzeptiert:
 curl https://chat.example.de/chat \
   -H "X-API-Key: $API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"message":"Was wissen wir über Ada Lovelaces Arbeit?","history":[]}'
+  -d '{"message":"Was wissen wir über Ada Lovelaces Arbeit?","history":[],"session_id":"123e4567-e89b-12d3-a456-426614174000"}'
 ```
 
+Für die Zuordnung mehrerer Anfragen zu einer Konversation dieselbe UUID als
+`session_id` mitsenden; ohne Angabe erzeugt der Service eine ID pro Anfrage.
 Die Antwort hat die Form `{"answer":"..."}`. Die interaktive Variante kann
 weiterhin direkt mit `python chat.py` gestartet werden.
 

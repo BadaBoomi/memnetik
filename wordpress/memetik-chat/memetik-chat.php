@@ -332,6 +332,9 @@ function memetik_chat_send()
     $response = memetik_chat_service_request('POST', 'chat', array(
         'message' => $message,
         'history' => $history,
+        'session_id' => isset($_POST['session_id'])
+            ? sanitize_text_field(wp_unslash($_POST['session_id']))
+            : null,
     ));
     if (is_wp_error($response)) {
         wp_send_json_error(array('message' => __('Der Chat-Service ist derzeit nicht erreichbar.', 'memetik-chat')), 502);
